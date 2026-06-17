@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<!-- saved from url=(0014)about:internet -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>차림ON | 스마트 차림표 신청 앱</title>
+  <style>
+    :root {
+      --green: #064433;
+      --green-2: #0d5a44;
+      --ivory: #fbf4e4;
+      --beige: #efe0c6;
+      --card: #fffaf0;
+      --orange: #ef8b1f;
+      --red: #c94a45;
+      --gray: #5a5a5a;
+      --light: #f7edd9;
+      --line: #dfcfad;
+      --shadow: 0 10px 25px rgba(48, 36, 10, .08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+      color: #1f2a24;
+      background: radial-gradient(circle at top left, #fff8e8 0, #fbf4e4 32%, #f5ead3 100%);
+      min-height: 100vh;
+    }
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 70px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--green), #073527);
+      border-radius: 26px;
+      color: #fff;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+    header:after {
+      content: "";
+      position: absolute;
+      right: -40px;
+      top: -40px;
+      width: 190px;
+      height: 190px;
+      border: 2px solid rgba(239, 139, 31, .35);
+      border-radius: 50%;
+    }
+    .topline { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; position: relative; z-index: 1; }
+    .brand h1 { margin: 0; font-size: clamp(32px, 5vw, 56px); letter-spacing: -2px; }
+    .brand p { margin: 8px 0 0; color: rgba(255,255,255,.84); line-height: 1.5; }
+    .badge-brand {
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.22);
+      color: #fff4dc;
+      border-radius: 999px;
+      padding: 10px 14px;
+      white-space: nowrap;
+      font-weight: 700;
+      backdrop-filter: blur(8px);
+    }
+    nav {
+      margin-top: 18px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+    nav button, .btn {
+      border: 0;
+      cursor: pointer;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 800;
+      font-size: 15px;
+      transition: .15s ease;
+      font-family: inherit;
+    }
+    nav button {
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,.22);
+    }
+    nav button.active, nav button:hover { background: var(--orange); color: #fff; }
+    .btn-primary { background: var(--orange); color: #fff; box-shadow: 0 8px 20px rgba(239,139,31,.28); }
+    .btn-primary:hover { transform: translateY(-1px); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-light { background: #fff; color: var(--green); border: 1px solid var(--line); }
+    .btn-danger { background: #fff0ee; color: var(--red); border: 1px solid #efc8c4; }
+    main { margin-top: 20px; }
+    .screen { display: none; animation: fade .18s ease; }
+    .screen.active { display: block; }
+    @keyframes fade { from { opacity: .4; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+    .grid { display: grid; gap: 16px; }
+    .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .card {
+      background: rgba(255,250,240,.92);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 112px;
+      position: relative;
+      overflow: hidden;
+    }
+    .stat:after {
+      content: "";
+      position: absolute;
+      right: -22px;
+      bottom: -22px;
+      width: 80px;
+      height: 80px;
+      background: rgba(6,68,51,.06);
+      border-radius: 50%;
+    }
+    .stat .label { color: var(--gray); font-weight: 800; font-size: 14px; }
+    .stat .num { font-size: 34px; font-weight: 900; color: var(--green); letter-spacing: -1px; }
+    .stat.orange .num { color: var(--orange); }
+    .stat.red .num { color: var(--red); }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 28px 0 12px;
+    }
+    .section-title h2 { margin: 0; font-size: 24px; color: var(--green); letter-spacing: -1px; }
+    .helper { color: var(--gray); font-size: 14px; line-height: 1.6; }
+    .form-section { margin-bottom: 16px; }
+    .form-section h3 {
+      margin: 0 0 14px;
+      color: var(--green);
+      font-size: 18px;
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    label { font-weight: 800; color: #26352f; font-size: 14px; }
+    label .req { color: var(--red); }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d8c6a4;
+      background: #fffdf8;
+      border-radius: 14px;
+      padding: 13px 14px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+      color: #1e2d26;
+    }
+    textarea { min-height: 92px; resize: vertical; line-height: 1.5; }
+    input:focus, select:focus, textarea:focus { border-color: var(--green-2); box-shadow: 0 0 0 3px rgba(13,90,68,.12); }
+    .readonly {
+      background: #f2ead8;
+      color: #594c38;
+    }
+    .info-box {
+      border: 1px dashed #cdbb98;
+      background: #fff7e7;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #443d2d;
+      font-size: 14px;
+      line-height: 1.55;
+      margin-top: 8px;
+    }
+    .form-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 12px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip, .status, .urgent {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .chip { background: #f0e2c7; color: #59452b; }
+    .status.done { background: #e2f1ea; color: var(--green); }
+    .status.review { background: #fff1d8; color: #a85b00; }
+    .urgent { background: #ffe9e7; color: var(--red); }
+    .list { display: grid; gap: 12px; }
+    .request-card {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      background: #fffaf0;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+    .request-card h3 { margin: 0 0 8px; color: var(--green); font-size: 18px; }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--gray); font-size: 13px; }
+    .empty {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--gray);
+      border: 1px dashed var(--line);
+      border-radius: 18px;
+      background: rgba(255,250,240,.72);
+    }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1.2fr repeat(3, .8fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .detail-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 14px; }
+    .detail-table th, .detail-table td {
+      border-bottom: 1px solid #e8d9bd;
+      padding: 13px 12px;
+      text-align: left;
+      vertical-align: top;
+      line-height: 1.55;
+    }
+    .detail-table th { width: 170px; color: var(--green); background: #f3e7d1; }
+    .detail-table tr:last-child th, .detail-table tr:last-child td { border-bottom: 0; }
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      background: #173d31;
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 999px;
+      box-shadow: 0 12px 26px rgba(0,0,0,.22);
+      display: none;
+      z-index: 99;
+      font-weight: 800;
+    }
+    .toast.show { display: block; }
+    .check-list { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+    .check-list li {
+      background: #fff7e7;
+      border: 1px solid #ecd3b1;
+      color: #6c3f14;
+      border-radius: 13px;
+      padding: 12px 14px;
+      font-weight: 750;
+    }
+    .warn { color: var(--red); font-weight: 900; }
+    .tone-card { display: none; }
+    .tone-card.show { display: block; }
+    footer { margin-top: 24px; color: #7d6e56; text-align: center; font-size: 13px; }
+    @media (max-width: 780px) {
+      .topline { flex-direction: column; }
+      .grid-4, .grid-2, .form-grid, .toolbar { grid-template-columns: 1fr; }
+      .request-card { grid-template-columns: 1fr; }
+      .request-card .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+      header { padding: 20px; border-radius: 22px; }
+      .app { padding: 12px 10px 60px; }
+      .detail-table th { width: 120px; }
+      nav button { flex: 1; }
+    }
+  </style>
+<style>html,body,#root{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;margin:0;padding:0}html,body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen,Ubuntu,Cantarell,Helvetica Neue,Arial,sans-serif!important}button,input,textarea,select{font-family:inherit}html{background-color:#fff}html.dark{background-color:#212121}html.chatgptOled.dark,html.mobileSkybridge.dark{background-color:#000}@supports (font: -apple-system-body){html.mobileSkybridge{font:-apple-system-body}}html.desktopSkybridge.dark{background-color:#1e1e1e}html.androidSkybridge,html.androidSkybridge body,html.androidSkybridge *{-webkit-tap-highlight-color:rgba(255,255,255,0)}html.androidSkybridge *::selection,html.androidSkybridge *::-moz-selection{background:#fff0;color:inherit}</style></head>
+<body>
+  <div class="app">
+    <header>
+      <div class="topline">
+        <div class="brand">
+          <h1>차림ON</h1>
+          <p>국순당 톤앤매너를 반영한 스마트 차림표 신청 앱<br>영업사원이 디자인 제작물을 쉽고 정확하게 신청할 수 있도록 돕습니다.</p>
+        </div>
+        <div class="badge-brand">KUKSOONDANG 업무 프로토타입</div>
+      </div>
+      <nav>
+        <button class="active" data-screen="dashboard">메인</button>
+        <button data-screen="newRequest" class="">신규 신청</button>
+        <button data-screen="requests" class="">신청 내역</button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="dashboard" class="screen active">
+        <div class="section-title">
+          <div>
+            <h2>차림표 요청, 이제 차림ON에서 간편하게.</h2>
+            <div class="helper">저장된 신청 데이터를 기준으로 현황을 자동 계산합니다.</div>
+          </div>
+          <button class="btn btn-primary" onclick="showScreen(&#39;newRequest&#39;)">+ 신규 신청하기</button>
+        </div>
+        <div class="grid grid-4" id="stats"><div class="card stat "><div class="label">전체 신청</div><div class="num">5</div><div class="helper">건</div></div><div class="card stat red"><div class="label">긴급 요청</div><div class="num">2</div><div class="helper">건</div></div><div class="card stat orange"><div class="label">검토 필요</div><div class="num">2</div><div class="helper">건</div></div><div class="card stat "><div class="label">신청 완료</div><div class="num">3</div><div class="helper">건</div></div></div>
+
+        <div class="section-title">
+          <h2>최근 신청 내역</h2>
+          <button class="btn btn-light" onclick="showScreen(&#39;requests&#39;)">전체 보기</button>
+        </div>
+        <div id="recentList" class="list"><div class="request-card">
+        <div>
+          <h3>강남포차 · 백세주 차림표</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-001</span>
+            <span>2026.06.12</span>
+            <span>납기 2026.06.20</span>
+            <span class="status review">검토 필요</span>
+            <span class="urgent">긴급 요청</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-001&#39;)">상세보기</button>
+        </div>
+      </div><div class="request-card">
+        <div>
+          <h3>서초한식 · 국순당 생막걸리 포스터</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-002</span>
+            <span>2026.06.11</span>
+            <span>납기 2026.06.24</span>
+            <span class="status done">신청 완료</span>
+            
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-002&#39;)">상세보기</button>
+        </div>
+      </div><div class="request-card">
+        <div>
+          <h3>양재마트 · 백세주 POP</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-003</span>
+            <span>2026.06.10</span>
+            <span>납기 2026.06.18</span>
+            <span class="status review">검토 필요</span>
+            <span class="urgent">긴급 요청</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-003&#39;)">상세보기</button>
+        </div>
+      </div></div>
+      </section>
+
+      <section id="newRequest" class="screen">
+        <div class="section-title">
+          <div>
+            <h2>신규 신청하기</h2>
+            <div class="helper">필요한 정보를 차례대로 입력해주세요. <span class="warn">*</span> 표시는 필수 항목입니다.</div>
+          </div>
+        </div>
+
+        <form id="requestForm">
+          <div class="card form-section">
+            <h3>1. 신청자 정보</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>신청자 <span class="req">*</span></label>
+                <select id="applicant" required=""><option value="">신청자 선택</option><option value="서현선">서현선</option><option value="김영업">김영업</option><option value="박담당">박담당</option></select>
+              </div>
+              <div class="field">
+                <label>부서/지점 <span class="req">*</span></label>
+                <input id="department" class="readonly" readonly="" placeholder="신청자 선택 시 자동 입력">
+              </div>
+            </div>
+          </div>
+
+          <div class="card form-section">
+            <h3>2. 거래처 정보</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>거래처명 <span class="req">*</span></label>
+                <select id="customer" required=""><option value="">거래처 선택</option><option value="강남포차">강남포차</option><option value="서초한식">서초한식</option><option value="양재마트">양재마트</option><option value="역전식당">역전식당</option><option value="한옥주점">한옥주점</option></select>
+              </div>
+              <div class="field">
+                <label>거래처 정보</label>
+                <input id="customerInfo" class="readonly" readonly="" placeholder="거래처 선택 시 자동 입력">
+              </div>
+            </div>
+          </div>
+
+          <div class="card form-section">
+            <h3>3. 제작물 정보</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>제품명 <span class="req">*</span></label>
+                <select id="product" required=""><option value="">제품 선택</option><option value="백세주">백세주</option><option value="국순당 생막걸리">국순당 생막걸리</option><option value="국순당 쌀막걸리">국순당 쌀막걸리</option><option value="오십세주">오십세주</option></select>
+                <div class="info-box tone-card" id="toneGuide"></div>
+              </div>
+              <div class="field">
+                <label>제작물 종류 <span class="req">*</span></label>
+                <select id="itemType" required=""><option value="">제작물 종류 선택</option><option value="차림표">차림표</option><option value="포스터">포스터</option><option value="배너">배너</option><option value="X배너">X배너</option><option value="POP">POP</option><option value="메뉴판">메뉴판</option><option value="현수막">현수막</option><option value="리플렛">리플렛</option><option value="스티커">스티커</option><option value="기타">기타</option></select>
+                <div class="info-box" id="typeGuide">제작물 종류를 선택하면 권장 사이즈가 표시됩니다.</div>
+              </div>
+              <div class="field">
+                <label>사이즈 <span class="req">*</span></label>
+                <select id="sizeSelect"></select>
+                <input id="customSize" placeholder="직접 입력 예: 420x594mm" style="margin-top:8px;">
+              </div>
+              <div class="field">
+                <label>수량 <span class="req">*</span></label>
+                <input id="quantity" type="number" min="1" placeholder="예: 100">
+              </div>
+            </div>
+          </div>
+
+          <div class="card form-section">
+            <h3>4. 디자인 요청사항</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>사용 목적 <span class="req">*</span></label>
+                <input id="purpose" placeholder="예: 백세주 행사 차림표 제작">
+              </div>
+              <div class="field">
+                <label>메인 문구 <span class="req">*</span></label>
+                <input id="mainCopy" placeholder="예: 좋은 술 백세주">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>상세 요청사항 <span class="req">*</span></label>
+                <textarea id="details" placeholder="예: 전통적이고 고급스러운 분위기, 백세주 병 이미지는 크게, 행사 기간과 가격 정보 포함"></textarea>
+              </div>
+              <div class="field">
+                <label>참고 이미지 또는 첨부 파일명</label>
+                <input id="attachment" placeholder="예: 강남포차_기존차림표.jpg">
+              </div>
+              <div class="field">
+                <label>원하는 분위기</label>
+                <input id="mood" placeholder="예: 차분함, 고급스러움, 전통적">
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>제외할 내용</label>
+                <input id="exclude" placeholder="예: 너무 올드한 느낌, 과한 장식, 복잡한 배경 제외">
+              </div>
+            </div>
+          </div>
+
+          <div class="card form-section">
+            <h3>5. 일정 정보</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label>희망 납기일 <span class="req">*</span></label>
+                <input id="deadline" type="date">
+              </div>
+              <div class="field">
+                <label>긴급 여부</label>
+                <div style="display:flex; align-items:center; gap:10px; padding:12px 0;">
+                  <input id="urgent" type="checkbox" style="width:20px;height:20px;">
+                  <span class="helper">긴급 요청이면 체크해주세요.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="validationBox" class="card" style="display:none; margin-bottom:16px;"></div>
+
+          <div class="form-actions">
+            <button class="btn btn-light" type="button" onclick="resetForm()">입력 초기화</button>
+            <button class="btn btn-primary" type="submit">신청하기</button>
+          </div>
+        </form>
+      </section>
+
+      <section id="complete" class="screen">
+        <div class="card" style="text-align:center; padding:36px 18px;">
+          <div style="font-size:54px; color:var(--green);">✓</div>
+          <h2 style="color:var(--green); margin:8px 0;">신청이 완료되었습니다.</h2>
+          <p class="helper">차림표실에서 확인할 수 있도록 요청사항이 정리되었습니다.</p>
+          <div id="completeSummary" style="margin-top:20px; text-align:left;"></div>
+          <div class="form-actions" style="justify-content:center; margin-top:22px;">
+            <button class="btn btn-primary" onclick="resetForm(); showScreen(&#39;newRequest&#39;)">새 신청하기</button>
+            <button class="btn btn-green" onclick="showScreen(&#39;requests&#39;)">신청 내역 보기</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="requests" class="screen">
+        <div class="section-title">
+          <div>
+            <h2>신청 내역</h2>
+            <div class="helper">최신 신청일 순으로 표시됩니다. 거래처명 검색과 상태 필터를 사용할 수 있습니다.</div>
+          </div>
+          <button class="btn btn-primary" onclick="showScreen(&#39;newRequest&#39;)">+ 신규 신청</button>
+        </div>
+
+        <div class="toolbar">
+          <input id="searchText" placeholder="거래처명 검색">
+          <select id="filterStatus">
+            <option value="all">전체 상태</option>
+            <option value="신청 완료">신청 완료</option>
+            <option value="검토 필요">검토 필요</option>
+            <option value="urgent">긴급 요청</option>
+          </select>
+          <select id="filterType"><option value=""></option><option value="전체 제작물">전체 제작물</option><option value="차림표">차림표</option><option value="포스터">포스터</option><option value="배너">배너</option><option value="X배너">X배너</option><option value="POP">POP</option><option value="메뉴판">메뉴판</option><option value="현수막">현수막</option><option value="리플렛">리플렛</option><option value="스티커">스티커</option><option value="기타">기타</option></select>
+          <button class="btn btn-light" onclick="clearFilters()">필터 초기화</button>
+        </div>
+
+        <div id="requestList" class="list"><div class="request-card">
+        <div>
+          <h3>강남포차 · 백세주 차림표</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-001</span>
+            <span>2026.06.12</span>
+            <span>납기 2026.06.20</span>
+            <span class="status review">검토 필요</span>
+            <span class="urgent">긴급 요청</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-001&#39;)">상세보기</button>
+        </div>
+      </div><div class="request-card">
+        <div>
+          <h3>서초한식 · 국순당 생막걸리 포스터</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-002</span>
+            <span>2026.06.11</span>
+            <span>납기 2026.06.24</span>
+            <span class="status done">신청 완료</span>
+            
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-002&#39;)">상세보기</button>
+        </div>
+      </div><div class="request-card">
+        <div>
+          <h3>양재마트 · 백세주 POP</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-003</span>
+            <span>2026.06.10</span>
+            <span>납기 2026.06.18</span>
+            <span class="status review">검토 필요</span>
+            <span class="urgent">긴급 요청</span>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-003&#39;)">상세보기</button>
+        </div>
+      </div><div class="request-card">
+        <div>
+          <h3>역전식당 · 오십세주 배너</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-004</span>
+            <span>2026.06.09</span>
+            <span>납기 2026.06.21</span>
+            <span class="status done">신청 완료</span>
+            
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-004&#39;)">상세보기</button>
+        </div>
+      </div><div class="request-card">
+        <div>
+          <h3>한옥주점 · 국순당 쌀막걸리 현수막</h3>
+          <div class="meta">
+            <span class="chip">REQ-202606-005</span>
+            <span>2026.06.08</span>
+            <span>납기 2026.06.28</span>
+            <span class="status done">신청 완료</span>
+            
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail(&#39;REQ-202606-005&#39;)">상세보기</button>
+        </div>
+      </div></div>
+      </section>
+
+      <section id="detail" class="screen">
+        <div class="section-title">
+          <div>
+            <h2>신청 상세</h2>
+            <div class="helper">신청번호를 기준으로 저장된 상세 데이터를 확인합니다.</div>
+          </div>
+          <button class="btn btn-light" onclick="showScreen(&#39;requests&#39;)">목록으로</button>
+        </div>
+        <div id="detailBox" class="card"></div>
+      </section>
+    </main>
+    <footer>차림ON 1차 프로토타입 · localStorage 저장 방식 · Google AI Studio 설계용</footer>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const applicants = [
+      { id: 'U001', name: '서현선', department: '서울지사', role: '영업·마케팅', phone: '010-0000-0000', area: '서울 강남·서초' },
+      { id: 'U002', name: '김영업', department: '서울지사', role: '영업사원', phone: '010-1111-1111', area: '서울 강남' },
+      { id: 'U003', name: '박담당', department: '서울지사', role: '영업사원', phone: '010-2222-2222', area: '서울 서초' }
+    ];
+
+    const customers = [
+      { id: 'C001', name: '강남포차', region: '서울 강남', channel: '일반음식점', manager: '김영업', priority: '높음', defaultItems: '차림표, POP' },
+      { id: 'C002', name: '서초한식', region: '서울 서초', channel: '한식당', manager: '박담당', priority: '보통', defaultItems: '차림표, 포스터' },
+      { id: 'C003', name: '양재마트', region: '서울 서초', channel: '마트·SSM', manager: '김영업', priority: '높음', defaultItems: 'POP, 가격표' },
+      { id: 'C004', name: '역전식당', region: '서울 강남', channel: '일반음식점', manager: '서현선', priority: '보통', defaultItems: '포스터, 배너' },
+      { id: 'C005', name: '한옥주점', region: '서울 서초', channel: '주점', manager: '서현선', priority: '높음', defaultItems: '차림표, 현수막' }
+    ];
+
+    const products = [
+      { name: '백세주', spec: '375ml', category: '한방 전통주', tone: '전통적, 고급스러움, 차분함', copy: '좋은 술 백세주', guide: '백세주는 전통적이고 고급스러운 분위기가 잘 어울립니다.' },
+      { name: '국순당 생막걸리', spec: '750ml', category: '막걸리', tone: '신선함, 친근함, 밝음', copy: '비 오는 날엔 국순당 막걸리', guide: '생막걸리는 신선하고 친근한 분위기가 잘 어울립니다.' },
+      { name: '국순당 쌀막걸리', spec: '750ml', category: '막걸리', tone: '부드러움, 담백함, 정갈함', copy: '부드럽게 즐기는 국순당 쌀막걸리', guide: '쌀막걸리는 부드럽고 정갈한 분위기가 잘 어울립니다.' },
+      { name: '오십세주', spec: '375ml', category: '전통주', tone: '재미, 회식, 캐주얼', copy: '오늘은 오십세주 한 잔', guide: '오십세주는 재미있고 캐주얼한 분위기가 잘 어울립니다.' }
+    ];
+
+    const itemTypes = [
+      { name: '차림표', sizes: ['A4', 'A3', '420x594mm'], tip: '거래처명, 메뉴/가격, 사이즈, 납기일, 기존 차림표 사진을 확인하면 좋아요.' },
+      { name: '포스터', sizes: ['A2', 'A3', 'A4'], tip: '행사명, 제품명, 문구, 사이즈, 납기일, 참고 시안을 입력해주세요.' },
+      { name: '배너', sizes: ['600x1800mm', '900x1800mm'], tip: '행사명, 설치 위치, 사이즈, 납기일, 설치 위치 사진이 있으면 좋아요.' },
+      { name: 'X배너', sizes: ['600x1800mm', '800x1800mm'], tip: '거치대 규격과 설치 장소를 함께 입력해주세요.' },
+      { name: 'POP', sizes: ['A5', 'A6', '100x150mm'], tip: '가격 또는 행사내용, 사용처, 매대 사진을 입력하면 정확해요.' },
+      { name: '메뉴판', sizes: ['A4', 'A3', '맞춤형'], tip: '메뉴명, 가격, 추가/삭제 항목을 구체적으로 적어주세요.' },
+      { name: '현수막', sizes: ['3000x900mm', '5000x900mm'], tip: '설치 위치, 사이즈, 메인 문구, 납기일, 설치 위치 사진이 필요해요.' },
+      { name: '리플렛', sizes: ['A4 2단', 'A4 3단'], tip: '면 구성, 넣을 내용, 제품 이미지, 배포 목적을 입력해주세요.' },
+      { name: '스티커', sizes: ['50x50mm', '70x70mm', '맞춤형'], tip: '부착 위치와 수량을 함께 입력해주세요.' },
+      { name: '기타', sizes: ['직접 입력'], tip: '기타 제작물은 차림표실 확인이 필요할 수 있어요.' }
+    ];
+
+    const sampleRequests = [
+      {
+        id: 'REQ-202606-001', date: '2026-06-12', applicant: '김영업', department: '서울지사', customer: '강남포차', customerInfo: '서울 강남 · 일반음식점', product: '백세주', itemType: '차림표', size: 'A3', quantity: '100', purpose: '백세주 메뉴 노출 강화', mainCopy: '좋은 술 백세주', details: '전통적이고 고급스러운 느낌으로 차림표 상단에 백세주를 강조해주세요.', attachment: '강남포차_기존차림표.jpg', mood: '전통적, 고급스러움', exclude: '과한 장식 제외', deadline: '2026-06-20', urgent: true, status: '검토 필요', memo: '긴급 요청으로 일정 확인 필요'
+      },
+      {
+        id: 'REQ-202606-002', date: '2026-06-11', applicant: '박담당', department: '서울지사', customer: '서초한식', customerInfo: '서울 서초 · 한식당', product: '국순당 생막걸리', itemType: '포스터', size: 'A3', quantity: '20', purpose: '장마철 한정 프로모션', mainCopy: '비 오는 날엔 국순당 막걸리', details: '밝지만 너무 가볍지 않게, 비 오는 날 한식과 어울리는 느낌으로 제작해주세요.', attachment: '참고포스터.png', mood: '신선함, 친근함', exclude: '너무 칙칙한 색감 제외', deadline: '2026-06-24', urgent: false, status: '신청 완료', memo: ''
+      },
+      {
+        id: 'REQ-202606-003', date: '2026-06-10', applicant: '서현선', department: '서울지사', customer: '양재마트', customerInfo: '서울 서초 · 마트·SSM', product: '백세주', itemType: 'POP', size: 'A5', quantity: '50', purpose: '매대 가격표 제작', mainCopy: '좋은 술 백세주', details: '매대에서 잘 보이도록 가격과 제품명을 크게 넣어주세요.', attachment: '', mood: '깔끔함', exclude: '', deadline: '2026-06-18', urgent: true, status: '검토 필요', memo: '긴급 요청 및 참고 이미지 없음'
+      },
+      {
+        id: 'REQ-202606-004', date: '2026-06-09', applicant: '서현선', department: '서울지사', customer: '역전식당', customerInfo: '서울 강남 · 일반음식점', product: '오십세주', itemType: '배너', size: '600x1800mm', quantity: '2', purpose: '회식 메뉴 홍보', mainCopy: '오늘은 오십세주 한 잔', details: '재미있고 캐주얼한 회식 분위기로 제작해주세요.', attachment: '설치위치.jpg', mood: '캐주얼, 재미', exclude: '너무 올드한 느낌 제외', deadline: '2026-06-21', urgent: false, status: '신청 완료', memo: ''
+      },
+      {
+        id: 'REQ-202606-005', date: '2026-06-08', applicant: '김영업', department: '서울지사', customer: '한옥주점', customerInfo: '서울 서초 · 주점', product: '국순당 쌀막걸리', itemType: '현수막', size: '3000x900mm', quantity: '1', purpose: '신규 입점 홍보', mainCopy: '부드럽게 즐기는 국순당 쌀막걸리', details: '한옥주점 분위기와 어울리게 정갈하고 차분하게 제작해주세요.', attachment: '한옥주점_외부.jpg', mood: '정갈함, 차분함', exclude: '', deadline: '2026-06-28', urgent: false, status: '신청 완료', memo: ''
+      }
+    ];
+
+    const STORAGE_KEY = 'charimON_requests_v1';
+    let requests = loadRequests();
+    let lastCompleteId = null;
+
+    function loadRequests() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try { return JSON.parse(saved); } catch (e) { console.warn(e); }
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(sampleRequests));
+      return [...sampleRequests];
+    }
+    function saveRequests() { localStorage.setItem(STORAGE_KEY, JSON.stringify(requests)); }
+
+    function $(id) { return document.getElementById(id); }
+    function todayISO() { return new Date().toISOString().slice(0,10); }
+    function ymString(date = new Date()) {
+      return date.getFullYear() + String(date.getMonth()+1).padStart(2,'0');
+    }
+    function formatDate(dateStr) {
+      if (!dateStr) return '-';
+      return dateStr.replaceAll('-', '.');
+    }
+    function generateId() {
+      const ym = ymString();
+      const nums = requests
+        .filter(r => r.id && r.id.includes(`REQ-${ym}-`))
+        .map(r => parseInt(r.id.split('-').pop(), 10))
+        .filter(n => !isNaN(n));
+      const next = (nums.length ? Math.max(...nums) : 0) + 1;
+      return `REQ-${ym}-${String(next).padStart(3,'0')}`;
+    }
+
+    function populateSelect(select, options, placeholder, labelKey = null) {
+      select.innerHTML = `<option value="">${placeholder}</option>`;
+      options.forEach(opt => {
+        const value = typeof opt === 'string' ? opt : opt[labelKey || 'name'];
+        const text = typeof opt === 'string' ? opt : opt[labelKey || 'name'];
+        select.insertAdjacentHTML('beforeend', `<option value="${escapeAttr(value)}">${escapeHTML(text)}</option>`);
+      });
+    }
+    function escapeHTML(v) {
+      return String(v ?? '').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+    }
+    function escapeAttr(v) { return escapeHTML(v); }
+
+    function init() {
+      populateSelect($('applicant'), applicants, '신청자 선택', 'name');
+      populateSelect($('customer'), customers, '거래처 선택', 'name');
+      populateSelect($('product'), products, '제품 선택', 'name');
+      populateSelect($('itemType'), itemTypes, '제작물 종류 선택', 'name');
+      populateSelect($('filterType'), ['전체 제작물', ...itemTypes.map(x => x.name)], '', null);
+      $('filterType').value = '전체 제작물';
+
+      $('applicant').addEventListener('change', onApplicantChange);
+      $('customer').addEventListener('change', onCustomerChange);
+      $('product').addEventListener('change', onProductChange);
+      $('itemType').addEventListener('change', onItemTypeChange);
+      $('requestForm').addEventListener('submit', onSubmitRequest);
+      $('searchText').addEventListener('input', renderRequestList);
+      $('filterStatus').addEventListener('change', renderRequestList);
+      $('filterType').addEventListener('change', renderRequestList);
+      document.querySelectorAll('nav button').forEach(btn => btn.addEventListener('click', () => showScreen(btn.dataset.screen)));
+
+      setDefaultDeadline();
+      renderAll();
+    }
+
+    function setDefaultDeadline() {
+      const d = new Date();
+      d.setDate(d.getDate() + 7);
+      $('deadline').value = d.toISOString().slice(0,10);
+    }
+
+    function onApplicantChange() {
+      const found = applicants.find(a => a.name === $('applicant').value);
+      $('department').value = found ? found.department : '';
+    }
+    function onCustomerChange() {
+      const found = customers.find(c => c.name === $('customer').value);
+      $('customerInfo').value = found ? `${found.region} · ${found.channel} · 담당 ${found.manager}` : '';
+    }
+    function onProductChange() {
+      const found = products.find(p => p.name === $('product').value);
+      const guide = $('toneGuide');
+      if (found) {
+        guide.classList.add('show');
+        guide.innerHTML = `<strong>${escapeHTML(found.name)}</strong><br>${escapeHTML(found.guide)}<br><span class="helper">권장 문구: ${escapeHTML(found.copy)} · 톤앤매너: ${escapeHTML(found.tone)}</span>`;
+        if (!$('mainCopy').value.trim()) $('mainCopy').value = found.copy;
+        if (!$('mood').value.trim()) $('mood').value = found.tone;
+      } else {
+        guide.classList.remove('show'); guide.innerHTML = '';
+      }
+    }
+    function onItemTypeChange() {
+      const found = itemTypes.find(i => i.name === $('itemType').value);
+      const sizeSelect = $('sizeSelect');
+      if (found) {
+        populateSelect(sizeSelect, found.sizes, '기본 사이즈 선택');
+        $('typeGuide').innerHTML = `<strong>${escapeHTML(found.name)}</strong><br>${escapeHTML(found.tip)}`;
+      } else {
+        populateSelect(sizeSelect, [], '제작물 종류를 먼저 선택');
+        $('typeGuide').innerText = '제작물 종류를 선택하면 권장 사이즈가 표시됩니다.';
+      }
+    }
+
+    function getFormData() {
+      const size = $('customSize').value.trim() || $('sizeSelect').value;
+      return {
+        id: generateId(),
+        date: todayISO(),
+        applicant: $('applicant').value,
+        department: $('department').value,
+        customer: $('customer').value,
+        customerInfo: $('customerInfo').value,
+        product: $('product').value,
+        itemType: $('itemType').value,
+        size,
+        quantity: $('quantity').value,
+        purpose: $('purpose').value.trim(),
+        mainCopy: $('mainCopy').value.trim(),
+        details: $('details').value.trim(),
+        attachment: $('attachment').value.trim(),
+        mood: $('mood').value.trim(),
+        exclude: $('exclude').value.trim(),
+        deadline: $('deadline').value,
+        urgent: $('urgent').checked,
+        status: '신청 완료',
+        memo: ''
+      };
+    }
+
+    function validate(data) {
+      const errors = [];
+      if (!data.applicant) errors.push('신청자를 선택해주세요.');
+      if (!data.department) errors.push('부서/지점을 확인해주세요.');
+      if (!data.customer) errors.push('거래처명을 선택해주세요.');
+      if (!data.product) errors.push('제품명을 선택해주세요.');
+      if (!data.itemType) errors.push('제작물 종류를 선택해주세요.');
+      if (!data.size) errors.push('사이즈를 입력해주세요.');
+      if (!data.quantity || Number(data.quantity) <= 0) errors.push('수량을 입력해주세요.');
+      if (!data.purpose) errors.push('사용 목적을 입력해주세요.');
+      if (!data.mainCopy) errors.push('메인 문구를 입력해주세요.');
+      if (!data.details) errors.push('상세 요청사항을 입력해주세요.');
+      if (!data.deadline) errors.push('희망 납기일을 선택해주세요.');
+      return errors;
+    }
+
+    function getReviewReasons(data) {
+      const reasons = [];
+      if (data.details && data.details.length < 10) reasons.push('상세 요청사항이 짧아 추가 확인이 필요합니다.');
+      if (data.urgent) reasons.push('긴급 요청으로 일정 확인이 필요합니다.');
+      if (data.itemType === '기타') reasons.push('기타 제작물은 작업 범위 확인이 필요합니다.');
+      const deadline = new Date(data.deadline);
+      const now = new Date(); now.setHours(0,0,0,0);
+      const diff = Math.ceil((deadline - now) / (1000 * 60 * 60 * 24));
+      if (!isNaN(diff) && diff <= 3) reasons.push('희망 납기일이 촉박합니다.');
+      if (['배너', 'X배너', '현수막', 'POP'].includes(data.itemType) && !data.attachment) reasons.push('설치/매대 참고 이미지가 있으면 작업 정확도가 높아집니다.');
+      return reasons;
+    }
+
+    function onSubmitRequest(e) {
+      e.preventDefault();
+      const data = getFormData();
+      const errors = validate(data);
+      if (errors.length) {
+        $('validationBox').style.display = 'block';
+        $('validationBox').innerHTML = `<h3 style="color:var(--red); margin-top:0;">누락된 항목이 있어요.</h3><ul class="check-list">${errors.map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+        $('validationBox').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+      const reasons = getReviewReasons(data);
+      if (reasons.length) {
+        data.status = '검토 필요';
+        data.memo = reasons.join(' / ');
+      } else {
+        data.status = '신청 완료';
+        data.memo = '필수항목 확인 완료';
+      }
+      requests.unshift(data);
+      saveRequests();
+      lastCompleteId = data.id;
+      $('validationBox').style.display = 'none';
+      renderAll();
+      renderComplete(data);
+      showScreen('complete');
+      toast('신청이 저장되었습니다.');
+    }
+
+    function resetForm() {
+      $('requestForm').reset();
+      $('department').value = '';
+      $('customerInfo').value = '';
+      $('toneGuide').classList.remove('show');
+      $('toneGuide').innerHTML = '';
+      $('typeGuide').innerText = '제작물 종류를 선택하면 권장 사이즈가 표시됩니다.';
+      populateSelect($('sizeSelect'), [], '제작물 종류를 먼저 선택');
+      $('validationBox').style.display = 'none';
+      setDefaultDeadline();
+    }
+
+    function renderAll() {
+      renderStats();
+      renderRecent();
+      renderRequestList();
+    }
+    function renderStats() {
+      const total = requests.length;
+      const urgent = requests.filter(r => r.urgent).length;
+      const review = requests.filter(r => r.status === '검토 필요').length;
+      const done = requests.filter(r => r.status === '신청 완료').length;
+      const stats = [
+        { label: '전체 신청', num: total, cls: '' },
+        { label: '긴급 요청', num: urgent, cls: 'red' },
+        { label: '검토 필요', num: review, cls: 'orange' },
+        { label: '신청 완료', num: done, cls: '' }
+      ];
+      $('stats').innerHTML = stats.map(s => `<div class="card stat ${s.cls}"><div class="label">${s.label}</div><div class="num">${s.num}</div><div class="helper">건</div></div>`).join('');
+    }
+    function renderRecent() {
+      const list = requests.slice(0, 3);
+      $('recentList').innerHTML = list.length ? list.map(renderRequestCard).join('') : `<div class="empty">최근 신청 내역이 없습니다.</div>`;
+    }
+    function renderRequestList() {
+      const q = $('searchText')?.value.trim() || '';
+      const status = $('filterStatus')?.value || 'all';
+      const type = $('filterType')?.value || '전체 제작물';
+      let list = [...requests].sort((a,b) => new Date(b.date) - new Date(a.date));
+      if (q) list = list.filter(r => r.customer.includes(q));
+      if (status === 'urgent') list = list.filter(r => r.urgent);
+      else if (status !== 'all') list = list.filter(r => r.status === status);
+      if (type && type !== '전체 제작물') list = list.filter(r => r.itemType === type);
+      $('requestList').innerHTML = list.length ? list.map(renderRequestCard).join('') : `<div class="empty">조건에 맞는 신청 내역이 없습니다.</div>`;
+    }
+    function clearFilters() {
+      $('searchText').value = '';
+      $('filterStatus').value = 'all';
+      $('filterType').value = '전체 제작물';
+      renderRequestList();
+    }
+    function renderRequestCard(r) {
+      const statusClass = r.status === '검토 필요' ? 'review' : 'done';
+      return `<div class="request-card">
+        <div>
+          <h3>${escapeHTML(r.customer)} · ${escapeHTML(r.product)} ${escapeHTML(r.itemType)}</h3>
+          <div class="meta">
+            <span class="chip">${escapeHTML(r.id)}</span>
+            <span>${formatDate(r.date)}</span>
+            <span>납기 ${formatDate(r.deadline)}</span>
+            <span class="status ${statusClass}">${escapeHTML(r.status)}</span>
+            ${r.urgent ? '<span class="urgent">긴급 요청</span>' : ''}
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-green" onclick="showDetail('${escapeAttr(r.id)}')">상세보기</button>
+        </div>
+      </div>`;
+    }
+    function renderComplete(data) {
+      const statusClass = data.status === '검토 필요' ? 'review' : 'done';
+      $('completeSummary').innerHTML = `<table class="detail-table">
+        <tr><th>신청번호</th><td>${escapeHTML(data.id)}</td></tr>
+        <tr><th>신청자</th><td>${escapeHTML(data.applicant)} · ${escapeHTML(data.department)}</td></tr>
+        <tr><th>거래처</th><td>${escapeHTML(data.customer)}</td></tr>
+        <tr><th>제품/제작물</th><td>${escapeHTML(data.product)} · ${escapeHTML(data.itemType)}</td></tr>
+        <tr><th>희망 납기일</th><td>${formatDate(data.deadline)}</td></tr>
+        <tr><th>상태</th><td><span class="status ${statusClass}">${escapeHTML(data.status)}</span> ${data.urgent ? '<span class="urgent">긴급 요청</span>' : ''}</td></tr>
+        <tr><th>검토 메모</th><td>${escapeHTML(data.memo || '-')}</td></tr>
+      </table>`;
+    }
+    function showDetail(id) {
+      const data = requests.find(r => r.id === id);
+      if (!data) { toast('신청 정보를 찾을 수 없습니다.'); return; }
+      const statusClass = data.status === '검토 필요' ? 'review' : 'done';
+      $('detailBox').innerHTML = `<table class="detail-table">
+        <tr><th>신청번호</th><td>${escapeHTML(data.id)} ${data.urgent ? '<span class="urgent">긴급 요청</span>' : ''}</td></tr>
+        <tr><th>신청일</th><td>${formatDate(data.date)}</td></tr>
+        <tr><th>신청자</th><td>${escapeHTML(data.applicant)} · ${escapeHTML(data.department)}</td></tr>
+        <tr><th>거래처</th><td>${escapeHTML(data.customer)}<br><span class="helper">${escapeHTML(data.customerInfo || '')}</span></td></tr>
+        <tr><th>제품명</th><td>${escapeHTML(data.product)}</td></tr>
+        <tr><th>제작물 종류</th><td>${escapeHTML(data.itemType)}</td></tr>
+        <tr><th>사이즈/수량</th><td>${escapeHTML(data.size)} · ${escapeHTML(data.quantity)}개</td></tr>
+        <tr><th>사용 목적</th><td>${escapeHTML(data.purpose)}</td></tr>
+        <tr><th>메인 문구</th><td>${escapeHTML(data.mainCopy)}</td></tr>
+        <tr><th>상세 요청사항</th><td>${escapeHTML(data.details)}</td></tr>
+        <tr><th>참고 자료</th><td>${escapeHTML(data.attachment || '-')}</td></tr>
+        <tr><th>원하는 분위기</th><td>${escapeHTML(data.mood || '-')}</td></tr>
+        <tr><th>제외할 내용</th><td>${escapeHTML(data.exclude || '-')}</td></tr>
+        <tr><th>희망 납기일</th><td>${formatDate(data.deadline)}</td></tr>
+        <tr><th>상태</th><td><span class="status ${statusClass}">${escapeHTML(data.status)}</span></td></tr>
+        <tr><th>검토 메모</th><td>${escapeHTML(data.memo || '-')}</td></tr>
+      </table>`;
+      showScreen('detail');
+    }
+
+    function showScreen(id) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      $(id).classList.add('active');
+      document.querySelectorAll('nav button').forEach(b => b.classList.toggle('active', b.dataset.screen === id));
+      if (id === 'requests') renderRequestList();
+      if (id === 'dashboard') { renderStats(); renderRecent(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    function toast(msg) {
+      const t = $('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1900);
+    }
+
+    init();
+  </script>
+
+</body></html>
